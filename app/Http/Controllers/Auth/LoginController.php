@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Support\Facades\Log;
 
 class LoginController extends Controller
 {
@@ -25,18 +26,24 @@ class LoginController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
-
-        $request->session()->regenerate();
-
-        $user = Auth::user();
-        
-        // Redirect based on user role
-        if ($user->isAdmin()) {
-            return redirect()->intended('/admin/dashboard');
+        try {
+            $request->authenticate();
+            $request->session()->regenerate();
+            
+            $user = Auth::user();
+            
+            // Role-based redirection using the new method
+            return redirect()->intended($user->getDashboardRoute());
+            
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            Log::error('Login failed: ' . $e->getMessage());
+            
+            // Return with error message
+            return back()->withErrors([
+                'email' => 'The provided credentials do not match our records.',
+            ])->withInput($request->only('email'));
         }
-
-        return redirect()->intended('/dashboard');
     }
 
     /**

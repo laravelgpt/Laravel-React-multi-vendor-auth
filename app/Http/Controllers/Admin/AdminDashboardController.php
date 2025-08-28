@@ -20,7 +20,7 @@ class AdminDashboardController extends Controller
             'activeUsers' => User::where('created_at', '>=', now()->subMonth())->count(),
             'systemHealth' => 'Healthy',
         ];
-        
+
         return Inertia::render('admin/dashboard', compact('stats'));
     }
 }

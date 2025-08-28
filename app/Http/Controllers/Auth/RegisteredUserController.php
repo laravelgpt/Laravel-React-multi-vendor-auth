@@ -48,11 +48,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // Redirect based on user role
-        if ($user->isAdmin()) {
-            return redirect()->intended('/admin/dashboard');
-        }
-
-        return redirect()->intended('/dashboard');
+        // Redirect based on user role using the new method
+        return redirect($user->getDashboardRoute());
     }
 }
